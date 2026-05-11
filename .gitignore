@@ -1,0 +1,16 @@
+# Build artifacts
+build/
+bin/
+*.bin
+*.o
+*.a
+*.exe
+
+# Example artifacts
+example/go_example
+example/*.bin
+
+# System / IDE
+.DS_Store
+.vscode/
+.idea/
