@@ -8,12 +8,13 @@ A lightweight, native Protocol Buffers (proto3) implementation for the [C3 progr
 - **Core Types**: Supports Varints, 32/64-bit fixed types, strings, bytes, and nested messages.
 - **Packed Fields**: Efficient encoding/decoding for repeated primitive fields.
 - **Memory Efficient**: Uses growable buffers with manual memory management or temporary pools.
+- **Cross-Language Compatibility**: Verified interoperability with Go using the official `google.golang.org/protobuf` package.
 
 ## Project Structure
 
 - `src/`: Core implementation (`buffer`, `wire`, `encoder`, `decoder`, `message`).
 - `test/`: Unit test suite.
-- `example/`: Cross-language example (C3 <-> Go).
+- `example/`: Cross-language example (C3 <-> Go). The Go implementation uses the official `protowire` package for ground-truth wire format validation.
 
 ## Building & Testing
 
