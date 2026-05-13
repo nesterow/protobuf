@@ -49,7 +49,13 @@ fn ulong read_le64(char* buf) {
 fn Field? read_field(ReadBuffer* buf) {
     if (buf.remaining() == 0) return protobuf::UNEXPECTED_END~;
 
-    uint raw_tag = buf.read_tag()!!;
+    uint raw_tag;
+    if (try val = buf.read_tag()) {
+        raw_tag = val;
+    } else {
+        return protobuf::UNEXPECTED_END~;
+    }
+
     uint fnum = wire::field_number_from_tag(raw_tag);
     WireType wt = wire::wire_type_from_tag(raw_tag);
 
@@ -60,22 +66,42 @@ fn Field? read_field(ReadBuffer* buf) {
 
     switch (wt) {
         case WireType.VARINT: {
-            f.varint_val = buf.read_varint()!!;
+            if (try val = buf.read_varint()) {
+                f.varint_val = val;
+            } else {
+                return protobuf::UNEXPECTED_END~;
+            }
             return f;
         }
         case WireType.BIT64: {
-            char[] bytes = buf.read_bytes(8)!!;
-            f.fixed64_val = read_le64(bytes.ptr);
+            if (try val = buf.read_bytes(8)) {
+                f.fixed64_val = read_le64(val.ptr);
+            } else {
+                return protobuf::UNEXPECTED_END~;
+            }
             return f;
         }
         case WireType.LENGTH_DELIMITED: {
-            ulong len = buf.read_varint()!!;
-            f.bytes_val = buf.read_bytes((usz)(len))!!;
+            ulong len;
+            if (try val = buf.read_varint()) {
+                len = val;
+            } else {
+                return protobuf::UNEXPECTED_END~;
+            }
+
+            if (try val = buf.read_bytes((usz)(len))) {
+                f.bytes_val = val;
+            } else {
+                return protobuf::UNEXPECTED_END~;
+            }
             return f;
         }
         case WireType.BIT32: {
-            char[] bytes = buf.read_bytes(4)!!;
-            f.fixed32_val = read_le32(bytes.ptr);
+            if (try val = buf.read_bytes(4)) {
+                f.fixed32_val = read_le32(val.ptr);
+            } else {
+                return protobuf::UNEXPECTED_END~;
+            }
             return f;
         }
         default:
