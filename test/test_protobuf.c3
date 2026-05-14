@@ -11,49 +11,49 @@ import vski::protobuf::message;
 fn void test_varint_zero() @test {
     char[10] buf;
     usz n = wire::encode_varint(0, &buf[0]);
-    test::eq(n, 1);
-    test::eq(buf[0], 0);
+    test::eq(n, (usz)1);
+    test::eq(buf[0], (char)0);
 }
 
 fn void test_varint_one() @test {
     char[10] buf;
     usz n = wire::encode_varint(1, &buf[0]);
-    test::eq(n, 1);
-    test::eq(buf[0], 1);
+    test::eq(n, (usz)1);
+    test::eq(buf[0], (char)1);
 }
 
 fn void test_varint_127() @test {
     char[10] buf;
     usz n = wire::encode_varint(127, &buf[0]);
-    test::eq(n, 1);
+    test::eq(n, (usz)1);
     test::eq(buf[0], (char)127);
 }
 
 fn void test_varint_128() @test {
     char[10] buf;
     usz n = wire::encode_varint(128, &buf[0]);
-    test::eq(n, 2);
-    test::eq((uint)(buf[0]), 0x80);
-    test::eq(buf[1], 1);
+    test::eq(n, (usz)2);
+    test::eq((uint)(buf[0]), (uint)0x80);
+    test::eq(buf[1], (char)1);
 }
 
 fn void test_varint_300() @test {
     char[10] buf;
     usz n = wire::encode_varint(300, &buf[0]);
-    test::eq(n, 2);
-    test::eq((uint)(buf[0]), 0xAC);
-    test::eq(buf[1], 2);
+    test::eq(n, (usz)2);
+    test::eq((uint)(buf[0]), (uint)0xAC);
+    test::eq(buf[1], (char)2);
 }
 
 fn void test_varint_max() @test {
     char[10] buf;
-    usz n = wire::encode_varint(ulong.max, &buf[0]);
-    test::eq(n, 10);
+    usz n = wire::encode_varint(ulong::max, &buf[0]);
+    test::eq(n, (usz)10);
 }
 
 fn void test_varint_roundtrip() @test {
     char[10] buf;
-    ulong[10] vals = { 0, 1, 127, 128, 255, 256, 300, 16384, 1UL << 32, ulong.max };
+    ulong[10] vals = { 0, 1, 127, 128, 255, 256, 300, 16384, 1UL << 32, ulong::max };
     foreach (ulong v : vals) {
         usz n = wire::encode_varint(v, &buf[0]);
         usz br;
@@ -114,8 +114,8 @@ fn void test_write_buffer_grow() @test {
     wb.write_byte(0x44)!!;
     wb.write_byte(0x45)!!;
     test::eq(wb.len, (usz)5);
-    test::eq((uint)(wb.data[0]), 0x41);
-    test::eq((uint)(wb.data[4]), 0x45);
+    test::eq((uint)(wb.data[0]), (uint)0x41);
+    test::eq((uint)(wb.data[4]), (uint)0x45);
 }
 
 fn void test_read_buffer_basic() @test {
@@ -127,7 +127,7 @@ fn void test_read_buffer_basic() @test {
     test::eq(b, (char)0x01);
     test::eq(rb.remaining(), (usz)3);
     char[] sl = rb.read_bytes(2)!!;
-    test::eq(sl.len, (usz)2);
+    test::eq(sl.len, (sz)2);
     test::eq(sl[0], (char)0x02);
     test::eq(sl[1], (char)0x03);
 }
@@ -155,7 +155,7 @@ fn void test_encode_decode_string() @test {
     Field f = decoder::read_field(&rb)!!;
     test::eq(f.number, (uint)2);
     test::eq(f.wire_type, WireType.LENGTH_DELIMITED);
-    test::eq(decoder::field_string(&f).len, (usz)11);
+    test::eq(decoder::field_string(&f).len, (sz)11);
 }
 
 fn void test_encode_decode_bool() @test {
@@ -294,13 +294,13 @@ fn void test_encode_decode_packed_uint32() @test {
     defer wb.free();
     uint[3] vals = { 1, 300, 42 };
     encoder::encode_packed_uint32(&wb, 9, vals[..])!!;
-    
+
     ReadBuffer rb;
     rb.init(wb.slice());
     Field f = decoder::read_field(&rb)!!;
     test::eq(f.number, (uint)9);
     test::eq(f.wire_type, WireType.LENGTH_DELIMITED);
-    
+
     ReadBuffer prb;
     prb.init(decoder::field_bytes(&f));
     test::eq(prb.read_varint()!!, (ulong)1);
@@ -314,13 +314,13 @@ fn void test_encode_decode_packed_fixed32() @test {
     defer wb.free();
     uint[2] vals = { 0x11223344, 0x55667788 };
     encoder::encode_packed_fixed32(&wb, 10, vals[..])!!;
-    
+
     ReadBuffer rb;
     rb.init(wb.slice());
     Field f = decoder::read_field(&rb)!!;
     test::eq(f.number, (uint)10);
-    test::eq(f.bytes_val.len, (usz)8);
-    
+    test::eq(f.bytes_val.len, (sz)8);
+
     ReadBuffer prb;
     prb.init(decoder::field_bytes(&f));
     char[] b1 = prb.read_bytes(4)!!;
@@ -346,7 +346,7 @@ fn void test_decode_message_callback() @test {
         count++;
         switch (f.number) {
             case 1: test::eq(decoder::field_uint32(&f), (uint)100);
-            case 2: test::eq(decoder::field_string(&f).len, (usz)4);
+            case 2: test::eq(decoder::field_string(&f).len, (sz)4);
             case 3: test::eq(decoder::field_bool(&f), true);
             default: {}
         }

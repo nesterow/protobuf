@@ -60,7 +60,7 @@ fn Field? read_field(ReadBuffer* buf) {
     WireType wt = wire::wire_type_from_tag(raw_tag);
 
     Field f;
-    mem::clear(&f, Field.sizeof);
+    mem::clear(&f, Field::size);
     f.number = fnum;
     f.wire_type = wt;
 

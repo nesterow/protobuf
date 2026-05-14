@@ -12,6 +12,14 @@
     "example": {
       "type": "executable",
       "sources": ["example/main.c3"]
+    },
+    "gen_example": {
+      "type": "executable",
+      "sources": ["example/gen_main.c3"]
+    },
+    "proto_gen": {
+      "type": "executable",
+      "sources": ["cmd/proto_gen.c3"]
     }
   }
 }

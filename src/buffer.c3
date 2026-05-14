@@ -18,7 +18,7 @@ struct WriteBuffer {
  *>
 fn void WriteBuffer.init(&self, usz initial_cap = 128) {
     self.cap = initial_cap;
-    char[] slice = mem::new_array(char, self.cap);
+    char[] slice = mem::new_array(char, (sz)self.cap);
     self.data = slice.ptr;
     self.len = 0;
 }
@@ -49,7 +49,7 @@ fn void? WriteBuffer.ensure_cap(&self, usz needed) {
     if (self.len + needed <= self.cap) return;
     usz new_cap = self.cap * 2;
     if (new_cap < self.len + needed) new_cap = self.len + needed;
-    void* new_data = mem::realloc(self.data, new_cap);
+    void* new_data = mem::realloc(self.data, (sz)new_cap);
     if (new_data == null) return protobuf::BUFFER_OVERFLOW~;
     self.data = (char*)(new_data);
     self.cap = new_cap;
@@ -70,7 +70,7 @@ fn void? WriteBuffer.write_byte(&self, char b) {
 fn void? WriteBuffer.write_bytes(&self, char[] src) {
     if (src.len == 0) return;
     self.ensure_cap(src.len)!;
-    mem::copy(self.data + self.len, src.ptr, src.len);
+    mem::copy(self.data + self.len, src.ptr, (sz)src.len);
     self.len += src.len;
 }
 
